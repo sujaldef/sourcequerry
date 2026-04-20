@@ -8,11 +8,11 @@ export async function signup(req: Request, res: Response) {
   log(`Signup attempt for email: ${email}`);
 
   try {
-    // Use admin API to sign up (respects Supabase settings)
+    // Create user via admin API (bypasses confirmation and RLS)
     const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({
       email,
       password,
-      options: { data: { name, persona } }, // No emailConfirm property
+      options: { data: { name, persona } },
     });
 
     if (authError || !authData.user) {
@@ -23,7 +23,7 @@ export async function signup(req: Request, res: Response) {
     // Create or update user profile
     await createUserProfile(supabasePublic, authData.user.id, { email, name, persona });
 
-    // Immediately sign in with admin API to get a token
+    // Immediately sign in with admin API to get token (bypasses confirmation)
     const { data: sessionData, error: sessionError } = await supabaseAdmin.auth.signInWithPassword({
       email,
       password,
@@ -50,7 +50,7 @@ export async function login(req: Request, res: Response) {
   log(`Login attempt for email: ${email}`);
 
   try {
-    // Use admin API to sign in without confirmation
+    // Use admin API for login to bypass confirmation and coercion issues
     const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
     if (error || !data.session) {
       log(`Login error: ${error?.message}`);
@@ -74,7 +74,7 @@ export async function me(req: Request & { userId?: string }, res: Response) {
 
   try {
     if (!req.userId) return res.status(401).json({ error: 'Unauthorized' });
-
+      
     const user = await getUser(supabasePublic, req.userId);
     if (!user) return res.status(404).json({ error: 'Not found' });
 

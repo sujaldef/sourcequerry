@@ -11,12 +11,19 @@ export interface IUser {
 export async function createUserProfile(supabase: SupabaseClient, userId: string, data: Pick<IUser, 'email' | 'name' | 'persona'>): Promise<IUser> {
   const { data: user, error } = await supabase
     .from('users')
-    .insert({
-      id: userId,
-      email: data.email,
-      name: data.name,
-      persona: data.persona,
-    })
+    .upsert(
+      {
+        id: userId,
+        email: data.email,
+        name: data.name,
+        persona: data.persona,
+        created_at: new Date().toISOString(), // Ensure created_at is set or updated
+      },
+      {
+        onConflict: 'id', // Use id as the conflict key
+        ignoreDuplicates: false, // Update existing record
+      }
+    )
     .select()
     .single();
 

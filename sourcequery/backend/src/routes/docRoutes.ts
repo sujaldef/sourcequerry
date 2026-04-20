@@ -1,12 +1,12 @@
-import { Router } from 'express';
-import multer from 'multer';
-import { requireAuth } from '../middleware/authMiddleware';
+import express from 'express';
 import { uploadDoc, listDocs } from '../controllers/docController';
+import multer from 'multer';
 
-const upload = multer({ dest: 'uploads/' });
-const r = Router();
+const upload = multer({ dest: 'uploads/' }); // Ensure uploads/ directory exists
 
-r.post('/upload', requireAuth, upload.single('file'), uploadDoc);
-r.get('/list', requireAuth, listDocs);
+const router = express.Router();
 
-export default r;
+router.post('/upload', upload.single('file'), uploadDoc); // Handles file uploads
+router.get('/list', listDocs);
+
+export default router;
